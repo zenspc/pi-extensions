@@ -195,6 +195,18 @@ test("sync adapts Reframe commands and preserves numbered Markdown", (t) => {
 	assert.equal(renderWrite({ rel: "skills/reframe/SKILL.md", class: "adapt" }, paths), rendered);
 });
 
+test("sync adapts No Prose command and skill directory paths", (t) => {
+	const paths = fixture(t);
+	paths.put(paths.from, "skills/no-prose/SKILL.md", "---\nname: no-prose\ndescription: Use for /no-prose.\n---\nList `AGENTS.md`, `.cursor/rules/**`, and `.cursor/skills/**`.\n");
+	apply(plan(paths));
+	const rendered = readFileSync(join(paths.to, "skills/no-prose/SKILL.md"), "utf8");
+	assert.match(rendered, /description: Use for \/skill:no-prose\./);
+	assert.match(rendered, /disable-model-invocation: true/);
+	assert.match(rendered, /`\.pi\/skills\/\*\*`/);
+	assert.doesNotMatch(rendered, /\.cursor\/skills/);
+	assert.equal(renderWrite({ rel: "skills/no-prose/SKILL.md", class: "adapt" }, paths), rendered);
+});
+
 test("sync retires orch and Interrogate references while adapting agentic Orchestrate", (t) => {
 	const paths = fixture(t);
 	for (const rel of ["orch.ts", "store.ts", "orch.test.ts"]) {
