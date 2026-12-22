@@ -124,7 +124,7 @@ test("preserves the independent statechart toolchain on re-sync", (t) => {
 	assert.equal(manifest.packageManager, "pnpm@9.15.0");
 	assert.equal(manifest.scripts.typecheck, "tsc --noEmit");
 	assert.equal(manifest.scripts["test:offline"], "node test-offline.mjs");
-	assert.match(manifest.scripts["test:renderers"], /test\/render\.test\.ts$/);
+	assert.match(manifest.scripts["test:renderers"], /test\/render\.test\.ts test\/lean-render\.test\.ts$/);
 	assert.equal(classify("skills/statechart/scripts/test-offline.mjs"), "pi-only");
 	assert.equal(manifest.devDependencies["@types/node"], "22.20.5");
 	assert.equal(classify("skills/statechart/scripts/pnpm-lock.yaml"), "pi-only");
@@ -195,6 +195,18 @@ test("sync adapts Reframe commands and preserves numbered Markdown", (t) => {
 	assert.equal(renderWrite({ rel: "skills/reframe/SKILL.md", class: "adapt" }, paths), rendered);
 });
 
+test("sync adapts No Prose command and skill directory paths", (t) => {
+	const paths = fixture(t);
+	paths.put(paths.from, "skills/no-prose/SKILL.md", "---\nname: no-prose\ndescription: Use for /no-prose.\n---\nList `AGENTS.md`, `.cursor/rules/**`, and `.cursor/skills/**`.\n");
+	apply(plan(paths));
+	const rendered = readFileSync(join(paths.to, "skills/no-prose/SKILL.md"), "utf8");
+	assert.match(rendered, /description: Use for \/skill:no-prose\./);
+	assert.match(rendered, /disable-model-invocation: true/);
+	assert.match(rendered, /`\.pi\/skills\/\*\*`/);
+	assert.doesNotMatch(rendered, /\.cursor\/skills/);
+	assert.equal(renderWrite({ rel: "skills/no-prose/SKILL.md", class: "adapt" }, paths), rendered);
+});
+
 test("sync retires orch and Interrogate references while adapting agentic Orchestrate", (t) => {
 	const paths = fixture(t);
 	for (const rel of ["orch.ts", "store.ts", "orch.test.ts"]) {
@@ -225,5 +237,16 @@ Run it with your own tools. Spawn workers with \`Task\`. Keep the program's stat
 		assert.match(rendered, /operator's merge authority/);
 		assert.match(rendered, /report verification blocked/);
 		assert.doesNotMatch(rendered, /`Task`|environment:|cloud VM|Project tracker|Project store|\borch\b/);
+	}
+});
+
+test("hardens renderer test installs against lifecycle scripts", (t) => {
+	const paths = fixture(t);
+	const install = 'execFileSync("npm", ["install", "--prefix", dir, "--no-audit", "--no-fund", "--save-exact", ...packages]);\n';
+	for (const name of ["render", "lean-render"]) {
+		const rel = `skills/statechart/scripts/test/${name}.test.ts`;
+		paths.put(paths.from, rel, install);
+		const rendered = renderWrite({ rel, class: "adapt" }, paths);
+		assert.match(rendered, /"--no-fund", "--ignore-scripts", "--save-exact"/, rel);
 	}
 });

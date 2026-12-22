@@ -24,26 +24,28 @@ Delegation still requires authorization from the operator's request or applicabl
 4. Run `/pstack off` to hide the four Discoverable skills from the Skill catalog.
    The setting persists in `~/.pi/agent/pstack/models.json`.
    Explicit `/skill:<name>` commands still work.
-   `/pstack on` restores those four, not all 59.
+   `/pstack on` restores those four, not all 60.
 
 Only `how`, `why`, `unslop`, and `typescript-best-practices` are Discoverable.
 All other skills are Hidden and load when invoked explicitly or routed to by a workflow.
 
 ## What is included
 
-- **59 skills**, including `poteto-mode`, `how`, `why`, `architect`, `arena`, `swarm`, `interrogate`, and `reflect`.
+- **60 skills**, including `poteto-mode`, `how`, `why`, `architect`, `arena`, `swarm`, `interrogate`, and `reflect`.
 - 22 playbooks for investigation, bugs, performance, features, refactoring, verification, PRs, and autonomous work.
 - 24 principle skills, including Attack the Premise, Test Behavior Not Implementation, and Explain the Number.
 - Help and communication skills, including `poteto-help`, `in-your-own-words`, `reframe`, `sharpen`, `ketchup`, and `ketchup-video`.
 - Verification skills, including `benchmark-checklist`, `create-formal-verification-skill`, `maintain-formal-verification-skill`, and `statechart`.
+- Repository-hygiene skills, including `correct` and `no-prose`, which audits agent-facing prose and prunes it by blinded ablation.
 - Two pi-subagents definitions, `poteto-agent` and the read-only `comment-sicko` reviewer.
   The parent chat runs the playbook; `poteto-agent` handles an assigned step.
 - A shared `worker.md` brief for delegated tasks.
 - The bundled `watch-pr` watcher, which runs under [Bun](https://bun.sh).
 
-The `statechart` skill checks TLA+ models and produces Mermaid charts and reports.
+The `statechart` skill checks TLA+ models and Lean 4 proofs and produces Mermaid charts and reports.
 Its launcher supports Node 22.18-22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later.
-The first live model check installs TLC and Java through mise and requires network access.
+The first live TLA+ model check installs TLC and Java through mise and requires network access.
+Lean 4 mode needs Lean `v4.34.1` through `LEAN_SYSROOT`, `PATH`, or a pinned mise install.
 View modules execute local code, so use only trusted models and views.
 
 ## Model roles and session state
@@ -128,8 +130,8 @@ It does not replace or parse the complete rendered prompt, mutate the skill regi
 
 ## Upstream sync and development
 
-Synced from Cursor pstack `0.15.48` at [`ca782ed8b3c2c521cead8e1720d55c3a5dbf2347`](https://github.com/cursor/plugins/commit/ca782ed8b3c2c521cead8e1720d55c3a5dbf2347).
-This sync adds `/skill:reframe` for expert vocabulary and improves statechart's native Windows support, process cleanup, and TLC line-ending handling.
+Synced from Cursor pstack `0.15.51` at [`aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`](https://github.com/cursor/plugins/commit/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb).
+This sync adds `/skill:no-prose`, Lean 4 proof charts in statechart, and a stricter Eval playbook.
 Pi model roles still inherit the parent unless explicitly configured; Cursor's model defaults and Gemini seat migrations are not applied.
 
 For local development, load the complete package with `pi -e ./packages/pi-pstack`, not just `extensions/pstack/index.ts`.
@@ -170,6 +172,7 @@ CI gates both nested toolchains, with statechart's offline/recorded tests and ne
 Statechart's recorded-corpus tests run without Java or TLC.
 Renderer tests fetch pinned renderer packages into the user cache with lifecycle scripts disabled and require network access.
 Optional live TLC tests are skipped unless `TLA2TOOLS` points to `tla2tools.jar` and a Java runtime is available.
+Live Lean tests are skipped unless `LEAN_SYSROOT` points to a Lean `v4.34.1` install.
 
 ## License
 

@@ -723,14 +723,14 @@ export function renderWrite(action, paths) {
 			.replace("    () =>\n      signalWhile(signal, () => ({", "    async () => {\n      await signalWhile(signal, () => ({")
 			.replace("          return false;\n        },\n      })),\n  );", "          return false;\n        },\n      }));\n    },\n  );");
 	}
-	if (action.rel === "skills/statechart/scripts/test/render.test.ts") {
+	if (action.rel === "skills/statechart/scripts/test/render.test.ts" || action.rel === "skills/statechart/scripts/test/lean-render.test.ts") {
 		text = text.replace('"--no-audit", "--no-fund", "--save-exact"', '"--no-audit", "--no-fund", "--ignore-scripts", "--save-exact"');
 	}
 	if (action.rel === "skills/statechart/scripts/package.json") {
 		const manifest = JSON.parse(text);
 		manifest.name = "@zenspc/pi-pstack-statechart-tools";
 		manifest.scripts["test:offline"] = "node test-offline.mjs";
-		manifest.scripts["test:renderers"] = "node --disable-warning=ExperimentalWarning --test test/render.test.ts";
+		manifest.scripts["test:renderers"] = "node --disable-warning=ExperimentalWarning --test test/render.test.ts test/lean-render.test.ts";
 		manifest.scripts.typecheck = "tsc --noEmit";
 		manifest.devDependencies = { "@types/node": "22.20.5", ...manifest.devDependencies, typescript: "7.0.2" };
 		manifest.version = "0.0.0";
