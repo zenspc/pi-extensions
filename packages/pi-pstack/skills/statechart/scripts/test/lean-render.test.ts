@@ -42,7 +42,7 @@ const install = (name: string, checkPkg: string, ...packages: string[]) => {
   }
   execFileSync(
     "npm",
-    ["install", "--prefix", dir, "--no-audit", "--no-fund", "--save-exact", ...packages],
+    ["install", "--prefix", dir, "--no-audit", "--no-fund", "--ignore-scripts", "--save-exact", ...packages],
     { stdio: ["ignore", "pipe", "pipe"] },
   );
   return createRequire(pkgJson);
